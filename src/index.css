@@ -1,0 +1,380 @@
+/* Inter for Latin + Noto Sans for every Indian script the app supports
+   (Devanagari: Hindi/Marathi, Telugu, Tamil, Kannada, Bengali, Gujarati).
+   unicode-range in the Google Fonts CSS means a script's font is only
+   downloaded when that script is on screen. Android's system Noto fonts
+   cover the app when offline. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Safe-area utilities for Capacitor (iOS notch / Android status bar) ── */
+.safe-top    { padding-top:    env(safe-area-inset-top,    0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-left   { padding-left:   env(safe-area-inset-left,   0px); }
+.safe-right  { padding-right:  env(safe-area-inset-right,  0px); }
+.safe-all    {
+  padding-top:    env(safe-area-inset-top,    0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left:   env(safe-area-inset-left,   0px);
+  padding-right:  env(safe-area-inset-right,  0px);
+}
+
+/* Full-screen app shell — prevents content from hiding behind status bar */
+#root {
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ── Android / iOS app only (html.native-app is set in main.tsx) ──────────
+   Capacitor 8 draws the WebView edge-to-edge (Android 15+ enforces it) and
+   exposes the system bar sizes both as env(safe-area-inset-*) and as the
+   injected --safe-area-inset-* variables. Use whichever is larger. */
+.native-app {
+  --app-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --app-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+.native-app #root { padding-top: var(--app-safe-top); }
+/* Solid strip behind the status bar so scrolled content never shows under
+   the clock and battery icons. Matches the header colour. */
+.native-app body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-safe-top);
+  background: hsl(var(--card));
+  z-index: 60;
+  pointer-events: none;
+}
+/* Sticky / fixed top bars start below the status bar */
+.native-app .app-header { top: var(--app-safe-top); }
+.native-app .safe-bottom { padding-bottom: var(--app-safe-bottom); }
+@media (max-width: 1023px) {
+  .native-app .app-main { padding-bottom: calc(5rem + var(--app-safe-bottom)); }
+  .native-app .sos-floating { bottom: calc(5rem + var(--app-safe-bottom)); }
+}
+
+/* Performance on phones: blur and large shadows are expensive in the
+   Android WebView, so use solid surfaces and light shadows instead. */
+.native-app *,
+.native-app *::before,
+.native-app *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.native-app .app-header,
+.native-app .app-bottom-nav { background-color: hsl(var(--card)); }
+.native-app {
+  --shadow-card: 0 1px 3px hsl(220 30% 10% / 0.08);
+  --shadow-hover: 0 2px 6px hsl(220 30% 10% / 0.10);
+  --shadow-float: 0 4px 12px hsl(220 30% 10% / 0.12);
+}
+.native-app .shadow-xl,
+.native-app .shadow-2xl { box-shadow: var(--shadow-float) !important; }
+/* Endless decorative animations (bounce / ping / pulse on buttons) */
+.native-app .animate-bounce,
+.native-app .animate-ping,
+.native-app button.animate-pulse,
+.native-app button .animate-pulse { animation: none !important; }
+
+/* Respect the system "reduce motion" setting on every platform */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  :root {
+    --background: 210 25% 98%;
+    --foreground: 220 30% 18%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 30% 18%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 30% 18%;
+
+    --primary: 210 70% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 155 45% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 20% 94%;
+    --muted-foreground: 220 15% 40%;
+
+    --accent: 155 45% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Status colours meet WCAG AA (4.5:1) as text on the page and with their
+       foreground on a filled badge / button. */
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --warning: 28 90% 35%;
+    --warning-foreground: 0 0% 100%;
+
+    --success: 158 75% 27%;
+    --success-foreground: 0 0% 100%;
+
+    /* Text on surfaces that stay dark / saturated in both themes (gradient-dark,
+       gradient-warm). Not primary-foreground: that one is dark in dark mode. */
+    --on-dark: 0 0% 100%;
+
+    --border: 210 20% 90%;
+    --input: 210 20% 90%;
+    --ring: 210 70% 52%;
+
+    --radius: 0.75rem;
+
+    --gradient-warm: linear-gradient(135deg, hsl(210 70% 52%) 0%, hsl(175 55% 50%) 50%, hsl(155 45% 55%) 100%);
+    --gradient-soft: linear-gradient(135deg, hsl(210 40% 96%) 0%, hsl(175 30% 96%) 50%, hsl(155 30% 95%) 100%);
+    --gradient-hero: linear-gradient(160deg, hsl(210 30% 97%) 0%, hsl(180 25% 96%) 40%, hsl(155 25% 95%) 100%);
+    --gradient-dark: linear-gradient(135deg, hsl(220 50% 14%) 0%, hsl(210 45% 18%) 100%);
+    /* Gradient text (headings, "medicine" on the landing page) */
+    --gradient-text: var(--gradient-warm);
+
+    --shadow-card: 0 2px 12px -2px hsl(210 30% 80% / 0.4);
+    --shadow-hover: 0 8px 30px -6px hsl(210 40% 70% / 0.3);
+    --shadow-float: 0 20px 60px -12px hsl(210 40% 60% / 0.25);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 210 70% 52%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 210 30% 95%;
+    --sidebar-accent-foreground: 220 30% 18%;
+    --sidebar-border: 210 20% 90%;
+    --sidebar-ring: 210 70% 52%;
+  }
+
+  /* Dark theme: navy surfaces (the logo's navy), brighter brand blue / green.
+     Every text colour below is >= 4.5:1 on background, card and muted. */
+  .dark {
+    color-scheme: dark;
+    --background: 222 40% 7%;
+    --foreground: 210 30% 96%;
+    --card: 222 32% 11%;
+    --card-foreground: 210 30% 96%;
+    --popover: 222 32% 11%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 207 85% 62%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 158 60% 48%;
+    --secondary-foreground: 222 47% 8%;
+    --muted: 222 25% 16%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 158 60% 48%;
+    --accent-foreground: 222 47% 8%;
+    --destructive: 0 85% 66%;
+    --destructive-foreground: 0 0% 8%;
+    --warning: 38 95% 60%;
+    --warning-foreground: 30 80% 10%;
+    --success: 152 60% 52%;
+    --success-foreground: 222 47% 8%;
+    --border: 222 22% 22%;
+    --input: 222 22% 24%;
+    --ring: 207 85% 62%;
+
+    /* White text on it: >= 4.8:1 at every stop */
+    --gradient-warm: linear-gradient(135deg, hsl(210 75% 42%) 0%, hsl(182 70% 30%) 50%, hsl(160 70% 28%) 100%);
+    --gradient-soft: linear-gradient(135deg, hsl(215 35% 13%) 0%, hsl(190 30% 12%) 50%, hsl(160 30% 11%) 100%);
+    --gradient-hero: linear-gradient(160deg, hsl(222 40% 8%) 0%, hsl(205 38% 9%) 45%, hsl(168 32% 9%) 100%);
+    --gradient-dark: linear-gradient(135deg, hsl(222 45% 10%) 0%, hsl(212 40% 14%) 100%);
+    --gradient-text: linear-gradient(135deg, hsl(207 85% 64%) 0%, hsl(172 60% 52%) 50%, hsl(152 60% 55%) 100%);
+
+    --shadow-card: 0 2px 12px -2px hsl(222 60% 2% / 0.6);
+    --shadow-hover: 0 8px 30px -6px hsl(222 60% 2% / 0.7);
+    --shadow-float: 0 20px 60px -12px hsl(222 60% 2% / 0.8);
+
+    --sidebar-background: 222 32% 9%;
+    --sidebar-foreground: 210 30% 92%;
+    --sidebar-primary: 207 85% 62%;
+    --sidebar-primary-foreground: 222 47% 8%;
+    --sidebar-accent: 222 25% 16%;
+    --sidebar-accent-foreground: 210 30% 96%;
+    --sidebar-border: 222 22% 22%;
+    --sidebar-ring: 207 85% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Bengali', 'Noto Sans Gujarati', 'Noto Sans', system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Bengali', 'Noto Sans Gujarati', 'Noto Sans', system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h1 { font-size: 2.75rem; }
+  h2 { font-size: 2.25rem; }
+  h3 { font-size: 1.5rem; }
+
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  img, svg, video, canvas {
+    max-width: 100%;
+  }
+
+  /* Phones: scale the large desktop type down so pages fit the screen */
+  @media (max-width: 640px) {
+    body {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    h1 { font-size: 1.875rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+  }
+}
+
+@layer utilities {
+  .gradient-warm {
+    background: var(--gradient-warm);
+  }
+  .gradient-soft {
+    background: var(--gradient-soft);
+  }
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+  .gradient-dark {
+    background: var(--gradient-dark);
+  }
+  .gradient-text {
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-card-hover {
+    box-shadow: var(--shadow-hover);
+  }
+  .shadow-float {
+    box-shadow: var(--shadow-float);
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Nearby pharmacies map (Leaflet) ───────────────────────────────────── */
+.pharm-map { font-family: inherit; }
+.pharm-pin, .user-dot, .pharm-cluster { background: transparent; border: 0; }
+.pharm-pin svg {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+  transition: transform 0.15s ease;
+  transform-origin: 50% 100%;
+}
+.pharm-pin:hover svg { transform: scale(1.08); }
+.pharm-pin--selected svg { filter: drop-shadow(0 3px 6px rgb(37 99 235 / 0.55)); }
+
+/* User's location: blue dot with a soft halo */
+.user-dot { position: relative; }
+.user-dot__core {
+  position: absolute; inset: 4px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 0 6px rgb(37 99 235 / 0.6);
+}
+.user-dot__halo {
+  position: absolute; inset: 0;
+  border-radius: 9999px;
+  background: rgb(37 99 235 / 0.25);
+}
+
+/* Cluster bubble (.leaflet-marker-icon would otherwise force display:block) */
+.leaflet-marker-icon.pharm-cluster {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 9999px;
+  background: #0d9488;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 4px rgb(13 148 136 / 0.25), 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+/* Popup */
+.pharm-map .leaflet-popup-content-wrapper { border-radius: 14px; }
+.pharm-map .leaflet-popup-content { margin: 12px 14px; line-height: 1.35; }
+.pharm-popup { font-family: inherit; color: #0f172a; max-width: min(240px, 70vw); }
+.pharm-popup__name { margin: 0 0 4px; font-weight: 800; font-size: 14px; }
+.pharm-popup__address { margin: 0 0 6px; font-size: 12px; color: #64748b; }
+.pharm-popup__meta { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; }
+.pharm-popup__status { padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 800; }
+.pharm-popup__status.is-open { background: rgb(16 185 129 / 0.15); color: #047857; }
+.pharm-popup__status.is-closed { background: rgb(239 68 68 / 0.12); color: #b91c1c; }
+.pharm-popup__actions { display: flex; gap: 6px; }
+.pharm-popup__btn {
+  flex: 1; text-align: center;
+  padding: 7px 10px; border-radius: 10px;
+  font-size: 12px; font-weight: 800;
+  color: #fff !important; text-decoration: none;
+}
+.pharm-popup__btn--call { background: #2563eb; }
+.pharm-popup__btn--dir { background: #0d9488; }
+
+/* Dark theme: map popups, controls and attribution on dark tiles */
+.dark .pharm-map .leaflet-popup-content-wrapper,
+.dark .pharm-map .leaflet-popup-tip { background: hsl(var(--card)); color: hsl(var(--card-foreground)); }
+.dark .pharm-popup { color: hsl(var(--card-foreground)); }
+.dark .pharm-popup__address { color: hsl(var(--muted-foreground)); }
+.dark .pharm-popup__meta { color: hsl(var(--muted-foreground)); }
+.dark .pharm-popup__status.is-open { background: rgb(16 185 129 / 0.2); color: #6ee7b7; }
+.dark .pharm-popup__status.is-closed { background: rgb(239 68 68 / 0.2); color: #fca5a5; }
+.dark .leaflet-bar a { background: hsl(var(--card)); color: hsl(var(--card-foreground)); border-color: hsl(var(--border)); }
+.dark .leaflet-control-attribution { background: hsl(var(--card) / 0.8) !important; color: hsl(var(--muted-foreground)); }
+.dark .leaflet-control-attribution a { color: hsl(var(--primary)); }
+.dark .leaflet-container { background: #1b1f27; }
+/* Dark map: OpenStreetMap tiles darkened (CARTO's dark tiles now need an API key).
+   Only the tile pane: pins, the radius circle and popups keep their colours. */
+.dark .pharm-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.8); }
+/* Pins and the my-location dot: a light outline so they stand out on the dark map */
+.dark .pharm-pin svg { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.9)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.6)); }
+.dark .pharm-pin--selected svg { filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.95)) drop-shadow(0 3px 8px rgb(96 165 250 / 0.8)); }
+.dark .leaflet-marker-icon.pharm-cluster { border-color: #e2e8f0; box-shadow: 0 0 0 4px rgb(45 212 191 / 0.35), 0 2px 6px rgb(0 0 0 / 0.6); }
+.dark .user-dot__core { background: #3b82f6; border-color: #f8fafc; box-shadow: 0 0 8px rgb(96 165 250 / 0.9); }
+.dark .user-dot__halo { background: rgb(96 165 250 / 0.3); }
+.dark .leaflet-popup-close-button { color: hsl(var(--muted-foreground)) !important; }

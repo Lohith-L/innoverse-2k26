@@ -1,0 +1,31 @@
+// App shell: header, navigation, notifications panel, SOS, language switching.
+const layout = {
+  "languageChanged": "Language changed to {language}",
+  "languageChangeFailed": "Couldn't change the language. Please try again.",
+  "languageSaveFailed": "Language changed on this device. It will sync to your account when you're online.",
+  "layout.loggedOut": "Logged out successfully",
+  "layout.friend": "Friend",
+  "layout.changeLanguage": "Change language",
+  "layout.to": "To: {name}",
+  "status.sent": "Sent",
+  "status.failed": "Failed",
+  "status.pending": "Pending",
+  "sos.ambulanceDesc": "Emergency medical services & disaster response",
+  "sos.call": "Call {number}",
+  "sos.advisoryDesc": "Health information, counselling & doctor advice",
+  "sos.fabLabel": "SOS Emergency",
+  "sos.sheetTitle": "Emergency Help",
+  "sos.sheetDesc": "Tap to call. Your phone's dialer opens with the number filled in.",
+  "sos.ambulanceName": "Ambulance",
+  "sos.helplineName": "Health Helpline",
+  "sos.nationalName": "National Emergency",
+  "sos.nationalDesc": "Police, fire and all emergencies",
+  "sos.caregivers": "Your caregivers",
+  "sos.noCaregiver": "No caregiver saved yet.",
+  "sos.addCaregiver": "Add caregiver",
+  "sos.noPhone": "No phone number saved: tap to add one",
+  "sos.primary": "Primary",
+  "sos.close": "Close",
+};
+
+export default layout;

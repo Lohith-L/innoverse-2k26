@@ -1,0 +1,24 @@
+project_id = "baootqatwkhxnkpxeuht"
+
+[functions.extract-prescription]
+verify_jwt = true
+
+[functions.send-medicine-email]
+verify_jwt = false
+
+[functions.reminder-cron]
+verify_jwt = false
+
+[functions.escalation-check]
+verify_jwt = false
+
+[functions.send-push-notification]
+verify_jwt = true
+
+# Needs the signed-in user's JWT (main account).
+[functions.merge-accounts]
+verify_jwt = true
+
+[functions.nearby-pharmacies]
+# Overpass proxy for the website (sets a User-Agent, caches 10 min). Signed-in users only.
+verify_jwt = true
